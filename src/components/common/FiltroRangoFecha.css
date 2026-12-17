@@ -58,6 +58,26 @@
   opacity: 0.7;
 }
 
+/* Fechas capturadas distintas a las consultadas: lupa resaltada + aviso. */
+.sp-filtro-rango-fecha__lupa--pendiente,
+.sp-filtro-rango-fecha__lupa--pendiente:hover {
+  background: var(--sp-orange-600);
+  border-color: var(--sp-orange-700);
+  color: #fff;
+}
+
+.sp-filtro-rango-fecha__aviso {
+  align-self: center;
+  padding: 5px 10px;
+  border: 1px solid var(--sp-orange-600);
+  border-radius: 6px;
+  background: var(--sp-orange-100);
+  color: var(--sp-orange-700);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .sp-filtro-rango-fecha__spinner {
   width: 15px;
   height: 15px;

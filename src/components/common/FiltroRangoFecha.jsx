@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import logoIcon from '../../assets/logo-icon.png';
 import BotonExportar from './BotonExportar';
 import './FiltroRangoFecha.css';
@@ -25,6 +26,12 @@ function SearchIcon() {
  *     exportTitulo), empujado al extremo derecho -- misma linea que los
  *     combos de fecha, igual criterio visual que Soltec 2.0. Con
  *     onExportarExcel la vista puede armar su propio Excel (ver BotonExportar).
+ *
+ * Aviso "Fechas sin aplicar": cambiar las fechas NO vuelve a consultar.
+ * Para que el usuario no confunda lo capturado con lo consultado, se
+ * guarda el ultimo rango aplicado y, si difiere, se resalta la lupa y se
+ * muestra el aviso. El rango aplicado arranca con las fechas iniciales
+ * porque todas las vistas consultan al montarse con ellas.
  */
 function FiltroRangoFecha({
   fechaInicial,
@@ -44,11 +51,15 @@ function FiltroRangoFecha({
   exportTitulo,
   onExportarExcel
 }) {
+  const [rangoAplicado, setRangoAplicado] = useState(() => ({ fechaInicial, fechaFinal }));
+  const sinAplicar = rangoAplicado.fechaInicial !== fechaInicial || rangoAplicado.fechaFinal !== fechaFinal;
+
   return (
     <form
       className="sp-filtro-rango-fecha"
       onSubmit={(e) => {
         e.preventDefault();
+        setRangoAplicado({ fechaInicial, fechaFinal });
         onConsultar();
       }}
     >
@@ -72,12 +83,19 @@ function FiltroRangoFecha({
       </label>
       <button
         type="submit"
-        className="sp-filtro-rango-fecha__lupa"
+        className={`sp-filtro-rango-fecha__lupa${sinAplicar ? ' sp-filtro-rango-fecha__lupa--pendiente' : ''}`}
         disabled={cargando}
         title="Aplicar rango de fechas"
+        aria-label="Aplicar rango de fechas"
       >
         {cargando ? <img src={logoIcon} alt="" className="sp-filtro-rango-fecha__spinner" /> : <SearchIcon />}
       </button>
+
+      {sinAplicar && !cargando && (
+        <span className="sp-filtro-rango-fecha__aviso" role="status">
+          Fechas sin aplicar: presiona la lupa
+        </span>
+      )}
 
       {onCambiarBusqueda && (
         <input
